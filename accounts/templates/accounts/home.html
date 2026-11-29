@@ -8,10 +8,27 @@
         <h2>Welcome, {{ request.user.username }}</h2>
         <p>Role: {{ request.user.role|default:"user" }}</p>
 
-        {% if request.user.is_staff or request.user.is_superuser %}
-            <p><a href="{% url 'admin:index' %}">Go to Admin</a></p>
+        <hr>
+        <h3>Operational Menu (Staff & Admin)</h3>
+        <ul>
+            <li><a href="{% url 'customers' %}">Customers</a></li>
+            <li><a href="{% url 'readings' %}">Readings</a></li>
+            <li><a href="{% url 'bills' %}">Bills</a></li>
+            <li><a href="{% url 'payments' %}">Payments</a></li>
+        </ul>
+
+        {% if request.user.role == 'admin' or request.user.is_superuser %}
+            <hr>
+            <h3>Admin Controls</h3>
+            <ul>
+                <li><a href="{% url 'user-management' %}">User Management</a></li>
+                <li><a href="{% url 'audit-log' %}">Audit Log</a></li>
+                <li><a href="{% url 'backup-restore' %}">Backup / Restore</a></li>
+                <li><a href="{% url 'admin:index' %}">Django Admin Portal</a></li>
+            </ul>
         {% endif %}
 
+        <br>
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit">Logout</button>
