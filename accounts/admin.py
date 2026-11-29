@@ -1,14 +1,27 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User
+from .models import LoginAttempt, User
 
-# Register your models here.
+
+@admin.action(description="Unlock selected user accounts")
+def unlock_accounts(modeladmin, request, queryset):
+    queryset.update(failed_login_attempts=0, locked_until=None)
+
+
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
+    list_display = ("username", "email", "role", "failed_login_attempts", "locked_until", "is_staff")
     fieldsets = UserAdmin.fieldsets + (
-        ('Role', {'fields': ('role',)}),
+        ("Security & Lockout", {"fields": ("role", "failed_login_attempts", "locked_until")}),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        ('Role', {'fields': ('role',)}),
+        ("Security & Lockout", {"fields": ("role", "failed_login_attempts", "locked_until")}),
     )
-    list_display = ('username', 'email', 'role', 'is_staff')
+    actions = [unlock_accounts]
+
+
+@admin.register(LoginAttempt)
+class LoginAttemptAdmin(admin.ModelAdmin):
+    list_display = ("username", "ip_address", "success", "timestamp")
+    list_filter = ("success", "timestamp")
+    search_fields = ("username", "ip_address")
