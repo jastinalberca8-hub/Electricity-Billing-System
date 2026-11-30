@@ -4,8 +4,9 @@ from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from .decorators import role_required
 from .models import LoginAttempt
+from django.views.decorators.http import require_POST
 
 User = get_user_model()
 MAX_FAILED_ATTEMPTS = 5
@@ -14,6 +15,9 @@ GENERIC_LOGIN_ERROR = "Invalid username or password."
 
 
 def get_client_ip(request):
+    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
     return request.META.get("REMOTE_ADDR")
 
 
@@ -34,13 +38,12 @@ def login_view(request):
         ip = get_client_ip(request)
         user = User.objects.filter(username__iexact=username).first()
 
-        # Check if currently locked (and auto-unlock if 15 minutes have passed)
         if user and user.is_currently_locked():
             LoginAttempt.objects.create(username=username, ip_address=ip, success=False)
             messages.error(request, "Account locked")
             return render(request, "accounts/login.html", {"username": username})
 
-        # Verify active account, password hash, and reset counters on success
+         # Verify active account, password hash, and reset counters on success
         if user is not None and user.is_active and user.check_password(password):
             user.failed_login_attempts = 0
             user.locked_until = None
@@ -49,7 +52,6 @@ def login_view(request):
             login(request, user)
             return redirect("home")
 
-        # Log failed attempt and lock on the 5th failed try
         LoginAttempt.objects.create(username=username, ip_address=ip, success=False)
         if user:
             user.failed_login_attempts += 1
@@ -65,8 +67,50 @@ def login_view(request):
 
     return render(request, "accounts/login.html", {"username": username})
 
-
 @require_POST
 def logout_view(request):
     logout(request)
     return redirect("login")
+
+
+# ==========================================
+# Role-Protected Operational Views (Staff & Admin)
+# ==========================================
+
+@role_required(allowed_roles=['staff', 'admin'])
+def customers_view(request):
+    return render(request, "billing/customers.html")
+
+
+@role_required(allowed_roles=['staff', 'admin'])
+def readings_view(request):
+    return render(request, "billing/readings.html")
+
+
+@role_required(allowed_roles=['staff', 'admin'])
+def bills_view(request):
+    return render(request, "billing/bills.html")
+
+
+@role_required(allowed_roles=['staff', 'admin'])
+def payments_view(request):
+    return render(request, "billing/payments.html")
+
+
+# ==========================================
+# Admin-Only Restricted Views
+# ==========================================
+
+@role_required(allowed_roles=['admin'])
+def user_management_view(request):
+    return render(request, "accounts/user_management.html")
+
+
+@role_required(allowed_roles=['admin'])
+def audit_log_view(request):
+    return render(request, "security/audit_log.html")
+
+
+@role_required(allowed_roles=['admin'])
+def backup_restore_view(request):
+    return render(request, "security/backup_restore.html")
