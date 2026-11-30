@@ -6,3 +6,5 @@ __pycache__/
 *.log
 staticfiles/
 media/
+.vscode/
+venv/
