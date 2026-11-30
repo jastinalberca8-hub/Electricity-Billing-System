@@ -24,14 +24,3 @@ class User(AbstractUser):
             self.save(update_fields=["locked_until", "failed_login_attempts"])
             return False
         return True
-
-
-class LoginAttempt(models.Model):
-    username = models.CharField(max_length=150)
-    ip_address = models.GenericIPAddressField(null=True, blank=True)
-    success = models.BooleanField(default=False)
-    timestamp = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        status = "SUCCESS" if self.success else "FAILED"
-        return f"{self.username} - {status} ({self.timestamp:%Y-%m-%d %H:%M:%S})"
