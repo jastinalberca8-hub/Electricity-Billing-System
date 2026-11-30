@@ -9,13 +9,14 @@ def copy_login_attempts(apps, schema_editor):
 
     for attempt in LoginAttempt.objects.using(alias).all().iterator():
         user = User.objects.using(alias).filter(username__iexact=attempt.username).first()
-        AuditLog.objects.using(alias).create(
+        entry = AuditLog.objects.using(alias).create(
             user_id=user.pk if user else None,
             action="LOGIN_SUCCESS" if attempt.success else "LOGIN_FAILED",
             target=f"username:{attempt.username}",
-            timestamp=attempt.timestamp,
             ip_address=attempt.ip_address,
         )
+        # auto_now_add sets the current time on insert, so restore the original timestamp.
+        AuditLog.objects.using(alias).filter(pk=entry.pk).update(timestamp=attempt.timestamp)
 
 
 class Migration(migrations.Migration):
