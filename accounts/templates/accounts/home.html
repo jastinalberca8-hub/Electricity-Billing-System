@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Home - Electricity Billing System</title>
     </head>
     <body>
@@ -8,7 +10,8 @@
         <h2>Welcome, {{ request.user.username }}</h2>
         <p>Role: {{ request.user.role|default:"user" }}</p>
 
-        {% if request.user.is_staff or request.user.is_superuser %}
+        {% if request.user.is_superuser or request.user.role == "admin" %}
+            <p><a href="{% url 'audit_log' %}">View Audit Log</a></p>
             <p><a href="{% url 'admin:index' %}">Go to Admin</a></p>
         {% endif %}
 
