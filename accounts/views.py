@@ -1,11 +1,13 @@
 from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from .models import LoginAttempt
+
+from security.services import log_activity
 
 User = get_user_model()
 MAX_FAILED_ATTEMPTS = 5
@@ -34,23 +36,25 @@ def login_view(request):
         ip = get_client_ip(request)
         user = User.objects.filter(username__iexact=username).first()
 
-        # Check if currently locked (and auto-unlock if 15 minutes have passed)
         if user and user.is_currently_locked():
-            LoginAttempt.objects.create(username=username, ip_address=ip, success=False)
+            log_activity(user=user, action="LOGIN_FAILED", target=f"username:{username} (account locked)", ip_address=ip)
             messages.error(request, "Account locked")
             return render(request, "accounts/login.html", {"username": username})
 
-        # Verify active account, password hash, and reset counters on success
         if user is not None and user.is_active and user.check_password(password):
             user.failed_login_attempts = 0
             user.locked_until = None
             user.save(update_fields=["failed_login_attempts", "locked_until"])
-            LoginAttempt.objects.create(username=username, ip_address=ip, success=True)
             login(request, user)
+            log_activity(user=user, action="LOGIN_SUCCESS", target=f"user:{user.pk}", ip_address=ip)
             return redirect("home")
 
-        # Log failed attempt and lock on the 5th failed try
-        LoginAttempt.objects.create(username=username, ip_address=ip, success=False)
+        log_activity(
+            user=user if user and user.is_active else None,
+            action="LOGIN_FAILED",
+            target=f"username:{username}",
+            ip_address=ip,
+        )
         if user:
             user.failed_login_attempts += 1
             if user.failed_login_attempts >= MAX_FAILED_ATTEMPTS:
@@ -67,6 +71,10 @@ def login_view(request):
 
 
 @require_POST
+@login_required(login_url="login")
 def logout_view(request):
+    user = request.user
+    ip = get_client_ip(request)
+    log_activity(user=user, action="LOGOUT", target=f"user:{user.pk}", ip_address=ip)
     logout(request)
     return redirect("login")
