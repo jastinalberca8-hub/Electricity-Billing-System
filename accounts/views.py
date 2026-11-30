@@ -4,12 +4,9 @@ from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
-<<<<<<< HEAD
 from .decorators import role_required
-=======
-from django.views.decorators.http import require_POST
->>>>>>> 9d116e4a8124cd899d933b76ab0708509ae1442e
 from .models import LoginAttempt
+from django.views.decorators.http import require_POST
 
 User = get_user_model()
 MAX_FAILED_ATTEMPTS = 5
@@ -18,6 +15,9 @@ GENERIC_LOGIN_ERROR = "Invalid username or password."
 
 
 def get_client_ip(request):
+    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
     return request.META.get("REMOTE_ADDR")
 
 
@@ -43,12 +43,8 @@ def login_view(request):
             messages.error(request, "Account locked")
             return render(request, "accounts/login.html", {"username": username})
 
-<<<<<<< HEAD
-        if user and user.check_password(password):
-=======
-        # Verify active account, password hash, and reset counters on success
+         # Verify active account, password hash, and reset counters on success
         if user is not None and user.is_active and user.check_password(password):
->>>>>>> 9d116e4a8124cd899d933b76ab0708509ae1442e
             user.failed_login_attempts = 0
             user.locked_until = None
             user.save(update_fields=["failed_login_attempts", "locked_until"])
@@ -70,7 +66,6 @@ def login_view(request):
             messages.error(request, GENERIC_LOGIN_ERROR)
 
     return render(request, "accounts/login.html", {"username": username})
-
 
 @require_POST
 def logout_view(request):

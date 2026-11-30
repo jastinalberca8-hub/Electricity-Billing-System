@@ -28,12 +28,8 @@
             </ul>
         {% endif %}
 
-<<<<<<< HEAD
         <br>
-        <form method="post" action="{% url 'logout' %}">
-=======
         <form method="post" action="{% url 'logout' %}" style="display:inline;">
->>>>>>> 9d116e4a8124cd899d933b76ab0708509ae1442e
             {% csrf_token %}
             <button type="submit">Logout</button>
         </form>
