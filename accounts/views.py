@@ -4,17 +4,16 @@ from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from .models import LoginAttempt
 
 User = get_user_model()
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_MINUTES = 15
+GENERIC_LOGIN_ERROR = "Invalid username or password."
 
 
 def get_client_ip(request):
-    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
     return request.META.get("REMOTE_ADDR")
 
 
@@ -41,8 +40,8 @@ def login_view(request):
             messages.error(request, "Account locked")
             return render(request, "accounts/login.html", {"username": username})
 
-        # Verify password hash and reset counters on success
-        if user and user.check_password(password):
+        # Verify active account, password hash, and reset counters on success
+        if user is not None and user.is_active and user.check_password(password):
             user.failed_login_attempts = 0
             user.locked_until = None
             user.save(update_fields=["failed_login_attempts", "locked_until"])
@@ -59,18 +58,15 @@ def login_view(request):
                 user.save(update_fields=["failed_login_attempts", "locked_until"])
                 messages.error(request, "Account locked")
             else:
-                remaining = MAX_FAILED_ATTEMPTS - user.failed_login_attempts
                 user.save(update_fields=["failed_login_attempts"])
-                messages.error(
-                    request,
-                    f"Invalid username or password. {remaining} attempt(s) remaining before lock.",
-                )
+                messages.error(request, GENERIC_LOGIN_ERROR)
         else:
-            messages.error(request, "Invalid username or password.")
+            messages.error(request, GENERIC_LOGIN_ERROR)
 
     return render(request, "accounts/login.html", {"username": username})
 
 
+@require_POST
 def logout_view(request):
     logout(request)
     return redirect("login")

@@ -12,7 +12,7 @@
             <p><a href="{% url 'admin:index' %}">Go to Admin</a></p>
         {% endif %}
 
-        <form method="post" action="{% url 'logout' %}">
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
             {% csrf_token %}
             <button type="submit">Logout</button>
         </form>
