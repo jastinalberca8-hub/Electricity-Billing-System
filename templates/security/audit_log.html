@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Audit Log - Electricity Billing System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 32px; color: #20242a; background: #f5f7fa; }
+        main { max-width: 1200px; margin: auto; }
+        h1 { margin-bottom: 6px; }
+        .subtitle { color: #657080; margin-top: 0; }
+        .table-wrap { overflow-x: auto; background: white; border: 1px solid #dfe4ea; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { padding: 12px 14px; border-bottom: 1px solid #e8ebef; text-align: left; }
+        th { background: #eef2f6; font-size: 13px; text-transform: uppercase; }
+        tr:last-child td { border-bottom: 0; }
+        .empty { padding: 24px; text-align: center; color: #657080; }
+        a { color: #2457a7; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="{% url 'home' %}">← Back to home</a></p>
+    <h1>Audit Log</h1>
+    <p class="subtitle">Security and activity history · newest entries first</p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Date &amp; time</th><th>User</th><th>Action</th><th>Target</th><th>IP address</th></tr></thead>
+            <tbody>
+                {% for entry in logs %}
+                <tr>
+                    <td>{{ entry.timestamp|date:"M d, Y H:i:s" }}</td>
+                    <td>{% if entry.user %}{{ entry.user.username }}{% else %}Unknown / unavailable{% endif %}</td>
+                    <td>{{ entry.get_action_display }}</td>
+                    <td>{{ entry.target }}</td>
+                    <td>{{ entry.ip_address|default:"—" }}</td>
+                </tr>
+                {% empty %}<tr><td class="empty" colspan="5">No activity has been recorded yet.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
