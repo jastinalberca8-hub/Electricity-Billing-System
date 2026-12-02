@@ -1,13 +1,1 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>Customers - Electricity Billing System</title>
-    </head>
-    <body>
-        <h1>Customers Management</h1>
-        <p><a href="{% url 'home' %}">&larr; Back to Home</a></p>
-        <hr>
-        <h3>Customer List</h3>
-        <p>Manage electricity consumers, account numbers, and contact details here.</p>
-    </body>
-</html>
+<!doctype html><html><body><h1>Customers</h1><a href="{% url 'home' %}">Home</a>{% for m in messages %}<p>{{m}}</p>{% endfor %}<form method="post">{% csrf_token %}{{form.as_p}}<button>Save customer</button></form><table>{% for c in customers %}<tr><td>{{c.account_number}}</td><td>{{c.full_name}}</td><td>{{c.address}}</td><td>{{c.contact_number}}</td></tr>{% empty %}<tr><td>No customers.</td></tr>{% endfor %}</table></body></html>

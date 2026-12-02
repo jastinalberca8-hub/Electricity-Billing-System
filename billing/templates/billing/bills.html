@@ -1,13 +1,1 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>Bills - Electricity Billing System</title>
-    </head>
-    <body>
-        <h1>Electricity Bills</h1>
-        <p><a href="{% url 'home' %}">&larr; Back to Home</a></p>
-        <hr>
-        <h3>Generated Bills</h3>
-        <p>Review calculated electricity charges and billing statements.</p>
-    </body>
-</html>
+<!doctype html><html><body><h1>Bills</h1><a href="{% url 'home' %}">Home</a>{% for m in messages %}<p>{{m}}</p>{% endfor %}<form method="post">{% csrf_token %}{{form.as_p}}<button>Generate bill</button></form><table>{% for b in bills %}<tr><td>{{b.reading.customer}}</td><td>{{b.reading.period}}</td><td>{{b.reading.consumption}}</td><td>{{b.rate_per_kwh}}</td><td>{{b.amount}}</td><td>{{b.paid_amount}}</td><td>{{b.balance}}</td><td>{{b.status}}</td></tr>{% empty %}<tr><td>No bills.</td></tr>{% endfor %}</table></body></html>

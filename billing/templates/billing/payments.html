@@ -1,13 +1,1 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>Payments - Electricity Billing System</title>
-    </head>
-    <body>
-        <h1>Payment Records</h1>
-        <p><a href="{% url 'home' %}">&larr; Back to Home</a></p>
-        <hr>
-        <h3>Processed Payments</h3>
-        <p>Track customer payments and receipt histories.</p>
-    </body>
-</html>
+<!doctype html><html><body><h1>Payments</h1><a href="{% url 'home' %}">Home</a>{% for m in messages %}<p>{{m}}</p>{% endfor %}<form method="post">{% csrf_token %}{{form.as_p}}<button>Record payment</button></form><table>{% for p in payments %}<tr><td>{{p.reference_number}}</td><td>{{p.bill.reading.customer}}</td><td>{{p.amount}}</td><td>{{p.payment_date}}</td></tr>{% empty %}<tr><td>No payments.</td></tr>{% endfor %}</table></body></html>

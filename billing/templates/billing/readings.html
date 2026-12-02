@@ -1,13 +1,1 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>Meter Readings - Electricity Billing System</title>
-    </head>
-    <body>
-        <h1>Meter Readings</h1>
-        <p><a href="{% url 'home' %}">&larr; Back to Home</a></p>
-        <hr>
-        <h3>Recorded Meter Readings</h3>
-        <p>View and record monthly meter consumption values.</p>
-    </body>
-</html>
+<!doctype html><html><body><h1>Meter readings</h1><a href="{% url 'home' %}">Home</a>{% for m in messages %}<p>{{m}}</p>{% endfor %}<form method="post">{% csrf_token %}{{form.as_p}}<button>Save reading</button></form><table>{% for r in readings %}<tr><td>{{r.customer}}</td><td>{{r.period}}</td><td>{{r.previous_reading}}</td><td>{{r.present_reading}}</td><td>{{r.consumption}}</td></tr>{% empty %}<tr><td>No readings.</td></tr>{% endfor %}</table></body></html>
