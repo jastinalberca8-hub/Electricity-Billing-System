@@ -27,7 +27,7 @@ class MeterReading(models.Model):
         ordering=["-reading_date"]
         constraints=[models.UniqueConstraint(fields=["customer","period"],name="unique_customer_reading_period")]
     @property
-    def consumption(self): return self.present_reading-self.previous_reading
+    def consumption(self): return Decimal(str(self.present_reading))-Decimal(str(self.previous_reading))
     def clean(self):
         if self.present_reading<self.previous_reading: raise ValidationError({"present_reading":"Present reading cannot be lower than previous reading."})
 
@@ -40,7 +40,9 @@ class Bill(models.Model):
     status=models.CharField(max_length=10,choices=STATUS_CHOICES,default="unpaid")
     created_at=models.DateTimeField(auto_now_add=True)
     def save(self,*args,**kwargs):
-        self.amount=(self.reading.consumption*self.rate_per_kwh).quantize(Decimal("0.01"))
+        consumption=Decimal(str(self.reading.consumption))
+        rate=Decimal(str(self.rate_per_kwh))
+        self.amount=(consumption*rate).quantize(Decimal("0.01"))
         super().save(*args,**kwargs)
     @property
     def paid_amount(self): return sum((p.amount for p in self.payments.all()),Decimal("0.00"))
