@@ -1,12 +1,16 @@
 from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
+
 from .decorators import role_required
 from .models import LoginAttempt
-from django.views.decorators.http import require_POST
+from security.services import record_audit
+
 
 User = get_user_model()
 MAX_FAILED_ATTEMPTS = 5
@@ -28,7 +32,6 @@ def login_view(request):
         return redirect("home")
 
     username = ""
-
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
@@ -37,6 +40,7 @@ def login_view(request):
 
         if user and user.is_currently_locked():
             LoginAttempt.objects.create(username=username, ip_address=ip, success=False)
+            record_audit(request, "login_failed", "User", user.pk, "Login attempt blocked because the account is locked.")
             messages.error(request, "Account locked")
             return render(request, "accounts/login.html", {"username": username})
 
@@ -47,9 +51,12 @@ def login_view(request):
             user.save(update_fields=["failed_login_attempts", "locked_until"])
             LoginAttempt.objects.create(username=username, ip_address=ip, success=True)
             login(request, user)
+            record_audit(request, "login", "User", user.pk, "Successful login.")
             return redirect("home")
 
         LoginAttempt.objects.create(username=username, ip_address=ip, success=False)
+        record_audit(request, "login_failed", "User", user.pk if user else "", f"Invalid username or password (username: {username})",)
+        
         if user:
             user.failed_login_attempts += 1
             if user.failed_login_attempts >= MAX_FAILED_ATTEMPTS:
@@ -64,8 +71,10 @@ def login_view(request):
 
     return render(request, "accounts/login.html", {"username": username})
 
+@login_required(login_url="login")
 @require_POST
 def logout_view(request):
+    record_audit(request, "logout", "User", request.user.pk, "User logged out.")
     logout(request)
     return redirect("login")
 
@@ -76,22 +85,26 @@ def logout_view(request):
 
 @role_required(allowed_roles=['staff', 'admin'])
 def customers_view(request):
-    return render(request, "billing/customers.html")
+    from billing.views import customers_view as view
+    return view(request)
 
 
 @role_required(allowed_roles=['staff', 'admin'])
 def readings_view(request):
-    return render(request, "billing/readings.html")
+    from billing.views import readings_view as view
+    return view(request)
 
 
 @role_required(allowed_roles=['staff', 'admin'])
 def bills_view(request):
-    return render(request, "billing/bills.html")
+    from billing.views import bills_view as view
+    return view(request)
 
 
 @role_required(allowed_roles=['staff', 'admin'])
 def payments_view(request):
-    return render(request, "billing/payments.html")
+    from billing.views import payments_view as view
+    return view(request)    
 
 
 # ==========================================
@@ -105,9 +118,11 @@ def user_management_view(request):
 
 @role_required(allowed_roles=['admin'])
 def audit_log_view(request):
-    return render(request, "security/audit_log.html")
+    from security.views import audit_log_view as view
+    return view(request)
 
 
 @role_required(allowed_roles=['admin'])
 def backup_restore_view(request):
-    return render(request, "security/backup_restore.html")
+    from security.views import backup_restore_view as view
+    return view(request)

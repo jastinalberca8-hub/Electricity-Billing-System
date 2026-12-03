@@ -5,8 +5,36 @@
     </head>
     <body>
         <h1>Audit Log</h1>
-        <p><a href="{% url 'home' %}">&larr; Back to Home</a></p>
-        <hr>
-        <p>System activity records (logins, adds, edits, deletes) will appear here.</p>
+        <p><a href="{% url 'home' %}">Home</a></p>
+        <table border="1" cellpadding="6">
+            <thead>
+                <tr>
+                    <th>Date &amp; time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Record</th>
+                    <th>ID</th>
+                    <th>Details</th>
+                    <th>IP address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for x in logs %}
+                <tr>
+                    <td>{{ x.created_at }}</td>
+                    <td>{{ x.user|default:"(not logged in)" }}</td>
+                    <td>{{ x.get_action_display }}</td>
+                    <td>{{ x.model_name }}</td>
+                    <td>{{ x.object_id }}</td>
+                    <td>{{ x.description }}</td>
+                    <td>{{ x.ip_address }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No logs yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </body>
 </html>
