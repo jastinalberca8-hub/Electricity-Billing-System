@@ -1,1 +1,17 @@
-<!doctype html><html><body><h1>Payments</h1><a href="{% url 'home' %}">Home</a>{% for m in messages %}<p>{{m}}</p>{% endfor %}<form method="post">{% csrf_token %}{{form.as_p}}<button>Record payment</button></form><table>{% for p in payments %}<tr><td>{{p.reference_number}}</td><td>{{p.bill.reading.customer}}</td><td>{{p.amount}}</td><td>{{p.payment_date}}</td></tr>{% empty %}<tr><td>No payments.</td></tr>{% endfor %}</table></body></html>
+<!doctype html>
+<html>
+<body>
+<h1>Payments</h1>
+<a href="{% url 'home' %}">Home</a>
+{% for m in messages %}<p>{{ m }}</p>{% endfor %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Record payment</button></form>
+<table border="1">
+<thead><tr><th>Reference #</th><th>Bill</th><th>Customer</th><th>Amount</th><th>Payment date</th><th>Received by</th><th>Notes</th></tr></thead>
+<tbody>
+{% for p in payments %}
+<tr><td>{{ p.reference_number }}</td><td>#{{ p.bill.pk }}</td><td>{{ p.bill.reading.customer }}</td><td>{{ p.amount }}</td><td>{{ p.payment_date }}</td><td>{{ p.received_by }}</td><td>{{ p.notes }}</td></tr>
+{% empty %}<tr><td colspan="7">No payments.</td></tr>{% endfor %}
+</tbody>
+</table>
+</body>
+</html>
