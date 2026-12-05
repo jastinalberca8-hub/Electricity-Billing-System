@@ -54,6 +54,20 @@ class AuditLogAndBackupTests(TestCase):
         )
         self.assertEqual(log.user, self.admin)
 
+    def test_deleting_user_preserves_audit_event(self):
+        user = get_user_model().objects.create_user(
+            username="former-user",
+            email="former@example.com",
+            password="StrongPass123!",
+        )
+        log = AuditLog.objects.create(user=user, action="login")
+
+        user.delete()
+        log.refresh_from_db()
+
+        self.assertIsNone(log.user_id)
+        self.assertEqual(log.action, "login")
+
     def test_audit_log_cannot_be_edited_or_deleted_through_orm(self):
         log = AuditLog.objects.create(user=self.admin, action="create")
 
