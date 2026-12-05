@@ -6,6 +6,8 @@ from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
 
+from security.models import AuditLog
+
 from .models import Bill, Customer, MeterReading, Payment
 
 
@@ -135,3 +137,79 @@ class BillingWorkflowTests(TestCase):
     def test_customer_with_readings_cannot_be_deleted(self):
         with self.assertRaises(ProtectedError):
             self.customer.delete()
+
+
+
+class AuditEventIntegrationTests(TestCase):
+    def setUp(self):
+        self.staff = get_user_model().objects.create_user(
+            username="audit-staff",
+            email="audit-staff@example.com",
+            password="StrongPass123!",
+            role="staff",
+        )
+        self.admin = get_user_model().objects.create_superuser(
+            username="audit-admin",
+            email="audit-admin@example.com",
+            password="StrongPass123!",
+        )
+
+    def test_three_customer_actions_show_actor_and_timestamp_in_audit_page(self):
+        self.client.force_login(self.staff)
+        started_at = timezone.now()
+
+        create_response = self.client.post(
+            "/customers/",
+            {
+                "account_number": "AUD-001",
+                "full_name": "Audit Customer",
+                "address": "Cagayan de Oro",
+                "contact_number": "09170000000",
+                "email": "audit-customer@example.com",
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(create_response.status_code, 302)
+        customer = Customer.objects.get(account_number="AUD-001")
+
+        edit_response = self.client.post(
+            f"/customers/{customer.pk}/edit/",
+            {
+                "account_number": "AUD-001",
+                "full_name": "Updated Audit Customer",
+                "address": "Cagayan de Oro",
+                "contact_number": "09170000000",
+                "email": "audit-customer@example.com",
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(edit_response.status_code, 302)
+
+        delete_response = self.client.post(
+            f"/customers/{customer.pk}/delete/"
+        )
+        self.assertEqual(delete_response.status_code, 302)
+        finished_at = timezone.now()
+
+        logs = list(
+            AuditLog.objects.filter(
+                model_name="Customer",
+                object_id=str(customer.pk),
+            ).order_by("created_at", "pk")
+        )
+        self.assertEqual(
+            [entry.action for entry in logs],
+            ["create", "update", "delete"],
+        )
+
+        for entry in logs:
+            self.assertEqual(entry.user_id, self.staff.pk)
+            self.assertGreaterEqual(entry.created_at, started_at)
+            self.assertLessEqual(entry.created_at, finished_at)
+            self.assertEqual(entry.ip_address, "127.0.0.1")
+
+        self.client.force_login(self.admin)
+        audit_page = self.client.get("/audit-logs/")
+        self.assertEqual(audit_page.status_code, 200)
+        visible_log_ids = {entry.pk for entry in audit_page.context["logs"]}
+        self.assertTrue(all(entry.pk in visible_log_ids for entry in logs))
