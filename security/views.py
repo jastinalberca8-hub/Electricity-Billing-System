@@ -63,7 +63,13 @@ def backup_restore_view(request):
         if len(raw_data) > MAX_BACKUP_SIZE:
             raise ValueError("The backup file exceeds the 10 MB upload limit.")
 
-        data = json.loads(raw_data.decode("utf-8"))
+        try:
+            data = json.loads(raw_data.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError(
+                "Restore failed. The uploaded file is not a valid billing backup."
+            ) from None
+
         if not isinstance(data, list):
             raise ValueError("Unsupported backup format.")
 
@@ -75,12 +81,18 @@ def backup_restore_view(request):
                 raise ValueError("Unsupported backup format.")
             if set(record) != {"model", "pk", "fields"}:
                 raise ValueError("Unsupported backup format.")
-            if record["model"] not in ALLOWED_BACKUP_MODELS:
+            model_label = record["model"]
+            if (
+                not isinstance(model_label, str)
+                or model_label not in ALLOWED_BACKUP_MODELS
+            ):
                 raise ValueError("The backup contains an unsupported model.")
             if not isinstance(record["fields"], dict):
                 raise ValueError("A backup record has invalid fields.")
-            if record["pk"] is not None and (
-                not isinstance(record["pk"], int) or isinstance(record["pk"], bool)
+            primary_key = record["pk"]
+            if primary_key is not None and (
+                not isinstance(primary_key, int)
+                or isinstance(primary_key, bool)
             ):
                 raise ValueError("A backup record has an invalid primary key.")
 
@@ -111,7 +123,7 @@ def backup_restore_view(request):
 
     except ValueError as exc:
         messages.error(request, str(exc))
-    except (UnicodeDecodeError, DeserializationError, json.JSONDecodeError):
+    except DeserializationError:
         messages.error(
             request,
             "Restore failed. The uploaded file is not a valid billing backup.",
