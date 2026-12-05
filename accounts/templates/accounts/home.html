@@ -1,37 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>Home - Electricity Billing System</title>
-    </head>
-    <body>
-        <h1>Electricity Billing System</h1>
-        <h2>Welcome, {{ request.user.username }}</h2>
-        <p>Role: {{ request.user.role|default:"user" }}</p>
+{% extends "base.html" %}
 
-        <hr>
-        <h3>Operational Menu (Staff & Admin)</h3>
-        <ul>
-            <li><a href="{% url 'customers' %}">Customers</a></li>
-            <li><a href="{% url 'readings' %}">Readings</a></li>
-            <li><a href="{% url 'bills' %}">Bills</a></li>
-            <li><a href="{% url 'payments' %}">Payments</a></li>
-        </ul>
+{% block title %}Home{% endblock %}
 
-        {% if request.user.role == 'admin' or request.user.is_superuser %}
-            <hr>
-            <h3>Admin Controls</h3>
-            <ul>
-                <li><a href="{% url 'user-management' %}">User Management</a></li>
-                <li><a href="{% url 'audit-log' %}">Audit Log</a></li>
-                <li><a href="{% url 'backup-restore' %}">Backup / Restore</a></li>
-                <li><a href="{% url 'admin:index' %}">Django Admin Portal</a></li>
-            </ul>
-        {% endif %}
+{% block content %}
+<h1>Welcome, {{ request.user.username }}</h1>
+<p>Role: {{ request.user.role|default:"user" }}</p>
 
-        <br>
-        <form method="post" action="{% url 'logout' %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit">Logout</button>
-        </form>
-    </body>
-</html>
+<p>Use the menu above to manage customers, record meter readings, generate bills, and record payments.</p>
+
+{% if request.user.role == 'admin' or request.user.is_superuser %}
+<h3>Admin Controls</h3>
+<ul>
+    <li><a href="{% url 'user-management' %}">User Management</a></li>
+    <li><a href="{% url 'admin:index' %}">Django Admin Portal</a></li>
+</ul>
+{% endif %}
+{% endblock %}

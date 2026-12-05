@@ -1,17 +1,26 @@
-<!doctype html>
-<html>
-<body>
+{% extends "base.html" %}
+
+{% block title %}Meter Readings{% endblock %}
+
+{% block content %}
 <h1>Meter readings</h1>
-<a href="{% url 'home' %}">Home</a>
-{% for m in messages %}<p>{{ m }}</p>{% endfor %}
-<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save reading</button></form>
-<table border="1">
-<thead><tr><th>Customer</th><th>Period</th><th>Previous</th><th>Present</th><th>Consumption (kWh)</th><th>Reading date</th><th>Recorded by</th></tr></thead>
-<tbody>
-{% for r in readings %}
-<tr><td>{{ r.customer }}</td><td>{{ r.period }}</td><td>{{ r.previous_reading }}</td><td>{{ r.present_reading }}</td><td>{{ r.consumption }}</td><td>{{ r.reading_date }}</td><td>{{ r.recorded_by }}</td></tr>
-{% empty %}<tr><td colspan="7">No readings.</td></tr>{% endfor %}
-</tbody>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save reading</button>
+</form>
+
+<table>
+    <thead>
+        <tr><th>Customer</th><th>Period</th><th>Previous</th><th>Present</th><th>Consumption (kWh)</th><th>Reading date</th><th>Recorded by</th></tr>
+    </thead>
+    <tbody>
+        {% for r in readings %}
+        <tr><td>{{ r.customer }}</td><td>{{ r.period }}</td><td>{{ r.previous_reading }}</td><td>{{ r.present_reading }}</td><td>{{ r.consumption }}</td><td>{{ r.reading_date }}</td><td>{{ r.recorded_by }}</td></tr>
+        {% empty %}
+        <tr><td colspan="7">No readings available.</td></tr>
+        {% endfor %}
+    </tbody>
 </table>
-</body>
-</html>
+{% endblock %}
