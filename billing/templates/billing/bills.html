@@ -1,1 +1,48 @@
-<!doctype html><html><body><h1>Bills</h1><a href="{% url 'home' %}">Home</a>{% for m in messages %}<p>{{m}}</p>{% endfor %}<form method="post">{% csrf_token %}{{form.as_p}}<button>Generate bill</button></form><table>{% for b in bills %}<tr><td>{{b.reading.customer}}</td><td>{{b.reading.period}}</td><td>{{b.reading.consumption}}</td><td>{{b.rate_per_kwh}}</td><td>{{b.amount}}</td><td>{{b.paid_amount}}</td><td>{{b.balance}}</td><td>{{b.status}}</td></tr>{% empty %}<tr><td>No bills.</td></tr>{% endfor %}</table></body></html>
+{% extends "base.html" %}
+
+{% block title %}Bills - Electricity Billing System{% endblock %}
+
+{% block content %}
+<h1>Bills</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Generate Bill</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Bill #</th>
+            <th>Customer</th>
+            <th>Period</th>
+            <th>Consumption (kWh)</th>
+            <th>Rate / kWh</th>
+            <th>Amount</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th>Due Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for bill in bills %}
+        <tr>
+            <td>{{ bill.pk }}</td>
+            <td>{{ bill.reading.customer }}</td>
+            <td>{{ bill.reading.period }}</td>
+            <td>{{ bill.reading.consumption }}</td>
+            <td>{{ bill.rate_per_kwh }}</td>
+            <td>{{ bill.amount }}</td>
+            <td>{{ bill.paid_amount }}</td>
+            <td>{{ bill.balance }}</td>
+            <td>{{ bill.due_date }}</td>
+            <td>{{ bill.get_status_display }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10">No bills available.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
