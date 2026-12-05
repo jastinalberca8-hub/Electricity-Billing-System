@@ -6,6 +6,10 @@ class AuditLogQuerySet(models.QuerySet):
     """Block normal queryset operations that would alter existing audit logs."""
 
     def update(self, **kwargs):
+        # Django needs this limited update for the user SET_NULL relationship.
+        # It changes only the actor reference, not the recorded event.
+        if kwargs == {"user": None}:
+            return super().update(**kwargs)
         raise PermissionError("Audit log entries cannot be edited.")
 
     def delete(self):
