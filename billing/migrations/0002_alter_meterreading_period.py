@@ -18,8 +18,8 @@ class Migration(migrations.Migration):
                 max_length=7,
                 validators=[
                     django.core.validators.RegexValidator(
-                        r"^\d{4}-(0[1-9]|1[0-2])$",
-                        "Use the format YYYY-MM, e.g. 2026-12.",
+                        regex=r"^\d{4}-(0[1-9]|1[0-2])$",
+                        message="Use the format YYYY-MM, e.g. 2026-12.",
                     )
                 ],
             ),
