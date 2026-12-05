@@ -1,9 +1,14 @@
-<!doctype html>
-<html>
-<body>
-<h1>Edit customer: {{ customer.account_number }}</h1>
-<a href="{% url 'customers' %}">Back to customers</a>
-{% for m in messages %}<p>{{ m }}</p>{% endfor %}
-<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Update customer</button></form>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Edit Customer{% endblock %}
+
+{% block content %}
+<h1>Edit Customer: {{ customer.account_number }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Update customer</button>
+    <a href="{% url 'customers' %}">Back to customers</a>
+</form>
+{% endblock %}

@@ -1,1 +1,17 @@
-<!doctype html><html><body><h1>Backup and restore</h1><a href="{% url 'home' %}">Home</a>{% for m in messages %}<p>{{m}}</p>{% endfor %}<a href="{% url 'backup-download' %}">Download billing backup</a><form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="file" name="backup_file" accept="application/json" required><button>Restore backup</button></form></body></html>
+{% extends "base.html" %}
+
+{% block title %}Backup and Restore{% endblock %}
+
+{% block content %}
+<h1>Backup and Restore</h1>
+
+<h3>Backup</h3>
+<a href="{% url 'backup-download' %}">Download billing backup</a>
+
+<h3>Restore</h3>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="backup_file" accept="application/json" required>
+    <button type="submit">Restore backup</button>
+</form>
+{% endblock %}

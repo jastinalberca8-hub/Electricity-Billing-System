@@ -1,12 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>User Management - Electricity Billing System</title>
-    </head>
-    <body>
-        <h1>User Management Portal</h1>
-        <p><a href="{% url 'home' %}">&larr; Back to Home</a></p>
-        <hr>
-        <p>Manage system users, roles, and account permissions here.</p>
-    </body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<h1>User Management</h1>
+<p>Manage system users, roles, and account permissions here.</p>
+<p>Admin can add users, change roles, and unlock locked accounts in the Django admin portal.</p>
+<p><a href="{% url 'admin:index' %}">Go to Django Admin</a></p>
+{% endblock %}
