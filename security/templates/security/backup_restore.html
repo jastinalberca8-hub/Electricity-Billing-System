@@ -1,1 +1,42 @@
-<!doctype html><html><body><h1>Backup and restore</h1><a href="{% url 'home' %}">Home</a>{% for m in messages %}<p>{{m}}</p>{% endfor %}<a href="{% url 'backup-download' %}">Download billing backup</a><form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="file" name="backup_file" accept="application/json" required><button>Restore backup</button></form></body></html>
+{% extends "base.html" %}
+
+{% block title %}Backup and Restore - Electricity Billing System{% endblock %}
+
+{% block content %}
+<h1>Backup and Restore</h1>
+
+<section>
+    <h2>Download Backup</h2>
+    <p>Download a JSON copy of the current customers, meter readings, bills, and payments.</p>
+    <a href="{% url 'backup-download' %}">Download Billing Backup</a>
+</section>
+
+<section>
+    <h2>Restore Backup</h2>
+    <p>
+        <strong>Warning:</strong> Restoring replaces all current billing records
+        (customers, meter readings, bills, and payments) with the records in the
+        uploaded backup. User accounts and audit history are not replaced.
+    </p>
+    <p>Maximum upload size: 10 MB. Maximum records: 10,000.</p>
+
+    <form
+        method="post"
+        enctype="multipart/form-data"
+        onsubmit="return confirm('This will replace all current billing records. Continue?');"
+    >
+        {% csrf_token %}
+        <p>
+            <label for="backup_file">Select billing backup (JSON):</label>
+            <input
+                id="backup_file"
+                type="file"
+                name="backup_file"
+                accept=".json,application/json"
+                required
+            >
+        </p>
+        <button type="submit">Restore Backup</button>
+    </form>
+</section>
+{% endblock %}
