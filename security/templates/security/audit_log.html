@@ -5,6 +5,23 @@
 {% block content %}
 <h1>Audit Log</h1>
 
+<!-- SECURITY ALERTS BANNER -->
+{% if alerts %}
+<div class="security-alerts-banner" style="background-color: #ffe6e6; border: 1px solid #ff4d4d; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+    <h3 style="color: #cc0000; margin-top: 0;">🚨 Security Alerts & Threats</h3>
+    <ul>
+        {% for alert in alerts %}
+        <li>
+            <strong>{{ alert.get_alert_type_display }}:</strong> 
+            {{ alert.message }} 
+            {% if alert.ip_address %}(IP: {{ alert.ip_address }}){% endif %}
+            <small style="color: #666;">— {{ alert.created_at }}</small>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
 <table>
     <thead>
         <tr><th>Date & time</th><th>User</th><th>Action</th><th>Record</th><th>ID</th><th>Details</th><th>IP address</th></tr>

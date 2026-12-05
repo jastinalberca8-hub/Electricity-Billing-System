@@ -9,6 +9,7 @@ from accounts.decorators import role_required
 from billing.models import Customer,MeterReading,Bill,Payment
 from .models import AuditLog
 from .services import record_audit
+from .models import SecurityAlert
 
 @login_required
 @role_required(allowed_roles=["admin"])
@@ -42,3 +43,11 @@ def backup_download_view(request):
     response["Content-Disposition"]='attachment; filename="billing-backup.json"'
     record_audit(request,"backup","Database","","Billing backup downloaded")
     return response
+
+#5 ADDED THE SECURITY ALERT FOR ADMIN TO SEE IN LOG (5 Failed Logins on Account, Multiple Failed Logins from IP, Repeated Access Denied (Admin Page))
+@login_required
+@role_required(allowed_roles=["admin"])
+def audit_log_view(request):
+    logs = AuditLog.objects.select_related("user")[:500]
+    alerts = SecurityAlert.objects.filter(seen=False).order_by("-created_at")
+    return render(request, "security/audit_log.html", {"logs": logs, "alerts": alerts})

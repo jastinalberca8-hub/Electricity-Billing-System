@@ -7,9 +7,11 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+
 from .decorators import role_required
 from .models import LoginAttempt
 from security.services import record_audit
+from security.services import record_audit, record_security_alert
 
 
 User = get_user_model()
@@ -62,11 +64,29 @@ def login_view(request):
             if user.failed_login_attempts >= MAX_FAILED_ATTEMPTS:
                 user.locked_until = timezone.now() + timedelta(minutes=LOCKOUT_MINUTES)
                 user.save(update_fields=["failed_login_attempts", "locked_until"])
+                
+                # ---> CREATE INTRUSION ALERT FOR FAILED LOGINS (5+ on account) <---
+                record_security_alert(
+                    alert_type="failed_login",
+                    message=f"Account '{user.username}' locked due to {MAX_FAILED_ATTEMPTS}+ consecutive failed login attempts.",
+                    user=user,
+                    ip_address=ip
+                )
+                
                 messages.error(request, "Account locked")
             else:
                 user.save(update_fields=["failed_login_attempts"])
                 messages.error(request, GENERIC_LOGIN_ERROR)
         else:
+            # Check for multiple failed logins / spam from the same IP address
+            ip_fail_count = LoginAttempt.objects.filter(ip_address=ip, success=False).count()
+            if ip_fail_count >= 5:
+                record_security_alert(
+                    alert_type="ip_spam",
+                    message=f"Multiple failed login attempts ({ip_fail_count}) detected from IP address {ip}.",
+                    ip_address=ip
+                )
+            
             messages.error(request, GENERIC_LOGIN_ERROR)
 
     return render(request, "accounts/login.html", {"username": username})
