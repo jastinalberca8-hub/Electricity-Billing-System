@@ -29,7 +29,7 @@
             <td>{{ customer.address }}</td>
             <td>{{ customer.contact_number }}</td>
             <td>
-                <a href="{% url 'customer-edit' customer.pk %}">Edit</a>
+                <a class="action-button" href="{% url 'customer-edit' customer.pk %}">Edit</a>
                 <form
                     method="post"
                     action="{% url 'customer-delete' customer.pk %}"
@@ -37,7 +37,7 @@
                     onsubmit="return confirm('Delete this customer?');"
                 >
                     {% csrf_token %}
-                    <button type="submit">Delete</button>
+                    <button class="action-button" type="submit">Delete</button>
                 </form>
             </td>
         </tr>
