@@ -11,6 +11,18 @@
     <button type="submit">Save Customer</button>
 </form>
 
+<hr>
+
+<form method="get" action="{% url 'search-customers' %}">
+    {{ search_form.q }}
+    {{ search_form.q.errors }}
+    <button type="submit">Search</button>
+</form>
+
+{% if search_query %}
+    <p>Search query: <strong>{{ search_query }}</strong></p>
+{% endif %}
+
 <table>
     <thead>
         <tr>

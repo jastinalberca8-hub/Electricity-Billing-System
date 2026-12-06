@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, IntegrityError, transaction
+from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -9,14 +10,20 @@ from django.views.decorators.http import require_POST
 from accounts.decorators import role_required
 from security.services import record_audit
 
-from .forms import BillForm, CustomerForm, MeterReadingForm, PaymentForm
+from .forms import (
+    BillForm,
+    CustomerForm,
+    CustomerSearchForm,
+    MeterReadingForm,
+    PaymentForm,
+)
 from .models import Bill, Customer, MeterReading, Payment
 
 
 @login_required
 @role_required(allowed_roles=["staff", "admin"])
 def customers_view(request):
-    form = CustomerForm(request.POST or None)
+    form = CustomerForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         customer = form.save()
         record_audit(
@@ -24,11 +31,15 @@ def customers_view(request):
         )
         messages.success(request, "Customer saved.")
         return redirect("customers")
-
     return render(
         request,
         "billing/customers.html",
-        {"form": form, "customers": Customer.objects.all()},
+        {
+            "form": form,
+            "search_form": CustomerSearchForm(),
+            "search_query": "",
+            "customers": Customer.objects.all(),
+        },
     )
 
 
@@ -78,7 +89,7 @@ def customer_delete_view(request, customer_id):
 @login_required
 @role_required(allowed_roles=["staff", "admin"])
 def readings_view(request):
-    form = MeterReadingForm(request.POST or None)
+    form = MeterReadingForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         reading = form.save(commit=False)
         reading.recorded_by = request.user
@@ -99,7 +110,7 @@ def readings_view(request):
 @login_required
 @role_required(allowed_roles=["staff", "admin"])
 def bills_view(request):
-    form = BillForm(request.POST or None)
+    form = BillForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         bill = form.save()
         record_audit(request, "create", "Bill", bill.pk, "Bill generated")
@@ -116,7 +127,7 @@ def bills_view(request):
 @login_required
 @role_required(allowed_roles=["staff", "admin"])
 def payments_view(request):
-    form = PaymentForm(request.POST or None)
+    form = PaymentForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         payment = form.save(commit=False)
         payment.received_by = request.user
@@ -154,7 +165,6 @@ def payments_view(request):
             )
             messages.success(request, "Payment saved.")
             return redirect("payments")
-
     payments = Payment.objects.select_related(
         "bill__reading__customer", "received_by"
     )
@@ -162,4 +172,31 @@ def payments_view(request):
         request,
         "billing/payments.html",
         {"form": form, "payments": payments},
+    )
+
+
+@login_required
+@role_required(allowed_roles=["staff", "admin"])
+def search_customers_view(request):
+    search_form = CustomerSearchForm(request.GET)
+    query = ""
+    customers = Customer.objects.none()
+    if search_form.is_valid():
+        query = search_form.cleaned_data["q"]
+        if query:
+            customers = Customer.objects.filter(
+                Q(account_number__icontains=query)
+                | Q(full_name__icontains=query)
+            ).order_by("id")
+        else:
+            customers = Customer.objects.all()
+    return render(
+        request,
+        "billing/customers.html",
+        {
+            "form": CustomerForm(),
+            "search_form": search_form,
+            "customers": customers,
+            "search_query": query,
+        },
     )

@@ -7,6 +7,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from .forms import LoginForm
 from .decorators import role_required
 from .models import LoginAttempt
 from security.services import record_audit
@@ -31,10 +32,10 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect("home")
 
-    username = ""
-    if request.method == "POST":
-        username = request.POST.get("username", "").strip()
-        password = request.POST.get("password", "")
+    form = LoginForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        username = form.cleaned_data["username"]
+        password = form.cleaned_data["password"]
         ip = get_client_ip(request)
         user = User.objects.filter(username__iexact=username).first()
 
@@ -50,7 +51,7 @@ def login_view(request):
                 "Login attempt blocked because the account is locked",
             )
             messages.error(request, "Account locked")
-            return render(request, "accounts/login.html", {"username": username})
+            return render(request, "accounts/login.html", {"form": form})
 
         if user and user.is_active and user.check_password(password):
             user.failed_login_attempts = 0
@@ -90,7 +91,7 @@ def login_view(request):
         else:
             messages.error(request, GENERIC_LOGIN_ERROR)
 
-    return render(request, "accounts/login.html", {"username": username})
+    return render(request, "accounts/login.html", {"form": form})
 
 
 @login_required(login_url="login")
