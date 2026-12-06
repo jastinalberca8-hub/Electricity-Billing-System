@@ -1,18 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}Home{% endblock %}
+{% block title %}Home - Electricity Billing System{% endblock %}
 
 {% block content %}
 <h1>Welcome, {{ request.user.username }}</h1>
 <p>Role: {{ request.user.role|default:"user" }}</p>
+<p>Use the navigation above to manage customers, meter readings, bills, and payments.</p>
 
-<p>Use the menu above to manage customers, record meter readings, generate bills, and record payments.</p>
-
-{% if request.user.role == 'admin' or request.user.is_superuser %}
-<h3>Admin Controls</h3>
-<ul>
-    <li><a href="{% url 'user-management' %}">User Management</a></li>
-    <li><a href="{% url 'admin:index' %}">Django Admin Portal</a></li>
-</ul>
+{% if request.user.role == "admin" or request.user.is_superuser %}
+    <h2>Administrator tools</h2>
+    <ul>
+        <li><a href="{% url 'user-management' %}">User Management</a></li>
+        <li><a href="{% url 'audit-log' %}">Audit Log</a></li>
+        <li><a href="{% url 'backup-restore' %}">Backup and Restore</a></li>
+        <li><a href="{% url 'admin:index' %}">Django Admin Portal</a></li>
+    </ul>
 {% endif %}
 {% endblock %}

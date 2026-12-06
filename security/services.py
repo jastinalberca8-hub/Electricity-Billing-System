@@ -1,8 +1,15 @@
 from .models import AuditLog
 
 
-def record_audit(request, action, model_name="", object_id="", description=""):
-
+def record_audit(
+    request,
+    action,
+    model_name="",
+    object_id="",
+    description="",
+):
+    # Do not trust X-Forwarded-For unless a trusted proxy is explicitly
+    # configured. Clients can otherwise spoof that header.
     return AuditLog.objects.create(
         user=request.user if request.user.is_authenticated else None,
         action=action,

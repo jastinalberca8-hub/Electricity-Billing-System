@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Login{% endblock %}
+{% block title %}Login - Electricity Billing System{% endblock %}
 
 {% block content %}
 <div class="login-box">
     <h1>Electricity Billing System</h1>
     <h2>Login</h2>
 
-    <form method="post" autocomplete="off">
+    <form method="post">
         {% csrf_token %}
         <p>
             {{ form.username.label_tag }}

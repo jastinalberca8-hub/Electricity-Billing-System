@@ -36,19 +36,19 @@ class CustomerForm(forms.ModelForm):
 
     def clean_contact_number(self):
         phone = self.cleaned_data["contact_number"].strip()
-        if not PHONE_REGEX.match(phone):
+        if phone and not PHONE_REGEX.match(phone):
             raise forms.ValidationError("Enter a valid mobile number (e.g., 09171234567 or +639171234567).")
         return phone
 
 
 class MeterReadingForm(forms.ModelForm):
     previous_reading = forms.DecimalField(
-        max_digits=10,
+        max_digits=12,
         decimal_places=2,
         validators=[MinValueValidator(0, message="Previous reading must be 0 or greater.")],
     )
     present_reading = forms.DecimalField(
-        max_digits=10,
+        max_digits=12,
         decimal_places=2,
         validators=[MinValueValidator(0, message="Present reading must be 0 or greater.")],
     )
