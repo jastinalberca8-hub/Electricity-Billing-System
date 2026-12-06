@@ -6,7 +6,6 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from django.shortcuts import redirect
 
 from .decorators import role_required
 from .models import LoginAttempt
@@ -151,8 +150,3 @@ def backup_restore_view(request):
     from security.views import backup_restore_view as view
     return view(request)
 
-@login_required
-def mark_alerts_read_view(request):
-    """Mark all security alerts as seen/read."""
-    SecurityAlert.objects.filter(seen=False).update(seen=True)
-    return redirect(request.META.get("HTTP_REFERER", "home"))
