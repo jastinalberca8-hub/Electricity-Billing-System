@@ -1,19 +1,36 @@
 {% extends "base.html" %}
 
-{% block title %}Audit Log{% endblock %}
+{% block title %}Audit Log - Electricity Billing System{% endblock %}
 
 {% block content %}
 <h1>Audit Log</h1>
+<p>Showing the most recent 500 recorded events.</p>
 
 <table>
     <thead>
-        <tr><th>Date & time</th><th>User</th><th>Action</th><th>Record</th><th>ID</th><th>Details</th><th>IP address</th></tr>
+        <tr>
+            <th>Date and Time</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Record Type</th>
+            <th>Record ID</th>
+            <th>Details</th>
+            <th>IP Address</th>
+        </tr>
     </thead>
     <tbody>
-        {% for x in logs %}
-        <tr><td>{{ x.created_at }}</td><td>{{ x.user|default:"(not logged in)" }}</td><td>{{ x.get_action_display }}</td><td>{{ x.model_name }}</td><td>{{ x.object_id }}</td><td>{{ x.description }}</td><td>{{ x.ip_address }}</td></tr>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.created_at }}</td>
+            <td>{{ log.user|default:"(not logged in)" }}</td>
+            <td>{{ log.get_action_display }}</td>
+            <td>{{ log.model_name }}</td>
+            <td>{{ log.object_id }}</td>
+            <td>{{ log.description }}</td>
+            <td>{{ log.ip_address|default:"—" }}</td>
+        </tr>
         {% empty %}
-        <tr><td colspan="7">No audit logs yet.</td></tr>
+        <tr><td colspan="7">No audit log records are available.</td></tr>
         {% endfor %}
     </tbody>
 </table>

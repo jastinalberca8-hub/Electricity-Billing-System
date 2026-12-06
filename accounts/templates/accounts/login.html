@@ -1,21 +1,35 @@
 {% extends "base.html" %}
 
-{% block title %}Login{% endblock %}
+{% block title %}Login - Electricity Billing System{% endblock %}
 
 {% block content %}
 <div class="login-box">
     <h1>Electricity Billing System</h1>
     <h2>Login</h2>
 
-    <form method="post" autocomplete="off">
+    <form method="post">
         {% csrf_token %}
         <p>
-            <label for="id_username">Username:</label>
-            <input type="text" id="id_username" name="username" value="{{ username }}" autocomplete="off" required>
+            <label for="id_username">Username:</label><br>
+            <input
+                type="text"
+                id="id_username"
+                name="username"
+                value="{{ username }}"
+                autocomplete="username"
+                maxlength="150"
+                required
+            >
         </p>
         <p>
-            <label for="id_password">Password:</label>
-            <input type="password" id="id_password" name="password" autocomplete="new-password" required>
+            <label for="id_password">Password:</label><br>
+            <input
+                type="password"
+                id="id_password"
+                name="password"
+                autocomplete="current-password"
+                required
+            >
         </p>
         <button type="submit">Login</button>
     </form>

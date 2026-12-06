@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Customers{% endblock %}
+{% block title %}Customers - Electricity Billing System{% endblock %}
 
 {% block content %}
 <h1>Customers</h1>
@@ -8,30 +8,41 @@
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Save customer</button>
+    <button type="submit">Save Customer</button>
 </form>
 
 <table>
     <thead>
-        <tr><th>Account</th><th>Name</th><th>Address</th><th>Contact</th><th>Actions</th></tr>
+        <tr>
+            <th>Account</th>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Contact</th>
+            <th>Actions</th>
+        </tr>
     </thead>
     <tbody>
-        {% for c in customers %}
+        {% for customer in customers %}
         <tr>
-            <td>{{ c.account_number }}</td>
-            <td>{{ c.full_name }}</td>
-            <td>{{ c.address }}</td>
-            <td>{{ c.contact_number }}</td>
+            <td>{{ customer.account_number }}</td>
+            <td>{{ customer.full_name }}</td>
+            <td>{{ customer.address }}</td>
+            <td>{{ customer.contact_number }}</td>
             <td>
-                <a href="{% url 'customer-edit' c.pk %}">Edit</a>
-                <form method="post" action="{% url 'customer-delete' c.pk %}" style="display:inline">
+                <a href="{% url 'customer-edit' customer.pk %}">Edit</a>
+                <form
+                    method="post"
+                    action="{% url 'customer-delete' customer.pk %}"
+                    style="display:inline"
+                    onsubmit="return confirm('Delete this customer?');"
+                >
                     {% csrf_token %}
-                    <button type="submit" onclick="return confirm('Delete this customer?')">Delete</button>
+                    <button type="submit">Delete</button>
                 </form>
             </td>
         </tr>
         {% empty %}
-        <tr><td colspan="5">No customers.</td></tr>
+        <tr><td colspan="5">No customers available.</td></tr>
         {% endfor %}
     </tbody>
 </table>

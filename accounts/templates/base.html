@@ -1,49 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Electricity Billing System{% endblock %}</title>
-        <style>
-            body {margin: 0; font-family: Arial, sans-serif; background-color: #f4f4f9;}
-            .navbar {background-color: #1f3b73; padding: 12px 20px; display: flex; align-items: center; }
-            .navbar a {color: white; margin-right: 15px; text-decoration: none; }
-            .navbar form {margin-left: auto;}
-            .logout {background: #d9534f;}
-            .content {padding: 20px; }
-            .message {background: #e7f3e7; padding: 10px; border: 1px solid #b6dcb6; }
-            .login-box {max-width: 320px; margin: 60px auto; background: white; padding: 24px; border: 1px solid #ccc;}
-            table {border-collapse: collapse; width: 100%; background: white; margin-top: 15px;}
-            th, td {border: 1px solid #ccc; padding: 8px; text-align: left; }
-            th {background: #e9eef6; }
-            button { background: #1f3b73; color: white; border: none; padding: 8px 14px; cursor: pointer; }
-            textarea {height: 60px;}
-        </style>
-    </head>
-    <body>
-        {% if user.is_authenticated %}
-        <div class="navbar">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'customers' %}">Customers</a>
-            <a href="{% url 'readings' %}">Readings</a>
-            <a href="{% url 'bills' %}">Bills</a>
-            <a href="{% url 'payments' %}">Payments</a>
-            {% if user.role == 'admin' or user.is_superuser %}
-                <a href="{% url 'audit-log' %}">Audit Log</a>
-                <a href="{% url 'backup-restore' %}">Backup</a>
-            {% endif %}
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="logout">Logout</button>
-            </form>
-        </div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Electricity Billing System{% endblock %}</title>
+    <style>
+        :root { color-scheme: light; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f4f6fa;
+            color: #202938;
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.5;
+        }
+        .navbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+            padding: 14px 22px;
+            background: #1f3b73;
+        }
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .navbar a:hover { text-decoration: underline; }
+        .navbar form { margin: 0 0 0 auto; }
+        .content {
+            width: min(1180px, calc(100% - 32px));
+            margin: 26px auto;
+            padding: 24px;
+            background: #fff;
+            border: 1px solid #e1e6ef;
+            border-radius: 8px;
+        }
+        .message {
+            padding: 10px 12px;
+            margin: 0 0 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            background: #f8fafc;
+        }
+        .warning-box {
+            margin: 0 0 18px;
+            padding: 14px 16px;
+            border: 1px solid #e6bd45;
+            border-left: 5px solid #d99b16;
+            border-radius: 6px;
+            background: #fff7d6;
+            color: #684b00;
+        }
+        .warning-box strong { color: #593f00; }
+        .login-box { max-width: 380px; margin: 20px auto; }
+        input, select, textarea {
+            max-width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 14px;
+            border: 0;
+            border-radius: 4px;
+            background: #1f3b73;
+            color: #fff;
+            cursor: pointer;
+        }
+        button:hover { opacity: .92; }
+        .logout-button { background: #a83232; }
+        table {
+            width: 100%;
+            margin-top: 18px;
+            border-collapse: collapse;
+            background: #fff;
+        }
+        th, td {
+            padding: 9px;
+            border: 1px solid #d9e0ea;
+            text-align: left;
+            vertical-align: top;
+        }
+        th { background: #edf2f8; }
+        @media (max-width: 700px) {
+            .navbar { align-items: flex-start; }
+            .navbar form { margin-left: 0; }
+            .content { padding: 16px; }
+            table { display: block; overflow-x: auto; white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <nav class="navbar" aria-label="Main navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'customers' %}">Customers</a>
+        <a href="{% url 'readings' %}">Meter Readings</a>
+        <a href="{% url 'bills' %}">Bills</a>
+        <a href="{% url 'payments' %}">Payments</a>
+        {% if user.role == "admin" or user.is_superuser %}
+            <a href="{% url 'user-management' %}">User Management</a>
+            <a href="{% url 'audit-log' %}">Audit Log</a>
+            <a href="{% url 'backup-restore' %}">Backup / Restore</a>
         {% endif %}
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    </nav>
+    {% endif %}
 
-        <div class="content">
-            {% for m in messages %}
-                <p class="message">{{ m }}</p>
-            {% endfor %}
-
-            {% block content %}{% endblock %}
-        </div>
-    </body>
+    <main class="content">
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
 </html>

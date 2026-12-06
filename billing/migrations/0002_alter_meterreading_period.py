@@ -7,13 +7,21 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('billing', '0001_initial'),
+        ("billing", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='meterreading',
-            name='period',
-            field=models.CharField(max_length=7, validators=[django.core.validators.RegexValidator('^\\d{4}-(0[1-9]|1[0-2])$', 'Use the format YYYY-MM, e.g. 2026-12.')]),
+            model_name="meterreading",
+            name="period",
+            field=models.CharField(
+                max_length=7,
+                validators=[
+                    django.core.validators.RegexValidator(
+                        regex=r"^\d{4}-(0[1-9]|1[0-2])$",
+                        message="Use the format YYYY-MM, e.g. 2026-12.",
+                    )
+                ],
+            ),
         ),
     ]
