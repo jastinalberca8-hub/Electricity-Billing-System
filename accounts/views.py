@@ -10,7 +10,6 @@ from django.shortcuts import redirect
 
 from .decorators import role_required
 from .models import LoginAttempt
-from security.services import record_audit
 from security.services import record_audit, record_security_alert
 from security.models import SecurityAlert
 
