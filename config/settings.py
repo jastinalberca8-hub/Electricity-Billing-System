@@ -112,7 +112,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Session timeout settings
-# Set to 60 (1 minute) for quick testing; change to 900 (15 minutes) before final submission
 SESSION_COOKIE_AGE = 900
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True

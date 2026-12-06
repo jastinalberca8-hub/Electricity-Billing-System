@@ -8,6 +8,7 @@ urlpatterns = [
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
     path("customers/", views.customers_view, name="customers"),
+    path("customers/search/", billing_views.search_customers_view, name="search-customers"),
     path("customers/<int:customer_id>/edit/", billing_views.customer_edit_view, name="customer-edit"),
     path("customers/<int:customer_id>/delete/", billing_views.customer_delete_view, name="customer-delete"),
     path("readings/", views.readings_view, name="readings"),
