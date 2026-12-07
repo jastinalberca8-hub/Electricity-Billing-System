@@ -1,7 +1,8 @@
 from django.urls import path
 from . import views
 from billing import views as billing_views
-from security.views import backup_download_view
+from security.views import backup_download_view, mark_alerts_read_view
+
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -18,4 +19,5 @@ urlpatterns = [
     path("audit-logs/", views.audit_log_view, name="audit-log"),
     path("backup-restore/", views.backup_restore_view, name="backup-restore"),
     path("backup-restore/download/", backup_download_view, name="backup-download"),
+    path("audit/clear-alerts/", mark_alerts_read_view, name="clear-security-alerts"),
 ]

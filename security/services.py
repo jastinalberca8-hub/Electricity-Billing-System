@@ -1,4 +1,5 @@
-from .models import AuditLog
+from .models import AuditLog, SecurityAlert
+
 
 
 def record_audit(
@@ -17,4 +18,14 @@ def record_audit(
         object_id=str(object_id or ""),
         description=description,
         ip_address=request.META.get("REMOTE_ADDR") or None,
+    )
+
+#BY AJ
+def record_security_alert(alert_type, message, user=None, ip_address=None):
+    """Helper to record custom security alerts like unauthorized admin page access."""
+    return SecurityAlert.objects.create(
+        alert_type=alert_type,
+        message=message,
+        user=user,
+        ip_address=ip_address
     )

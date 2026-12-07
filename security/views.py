@@ -8,12 +8,12 @@ from django.core.serializers.base import DeserializationError
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from accounts.decorators import role_required
 from billing.models import Bill, Customer, MeterReading, Payment
 
-from .models import AuditLog
+from .models import AuditLog, SecurityAlert
 from .services import record_audit
 
 
@@ -36,11 +36,22 @@ RESTORE_ORDER = {
 }
 
 
+#BY AJ
+#5 ADDED THE SECURITY ALERT FOR ADMIN TO SEE IN LOG (5 Failed Logins on Account, Multiple Failed Logins from IP, Repeated Access Denied (Admin Page))
 @login_required
 @role_required(allowed_roles=["admin"])
 def audit_log_view(request):
     logs = AuditLog.objects.select_related("user")[:500]
-    return render(request, "security/audit_log.html", {"logs": logs})
+    alerts = SecurityAlert.objects.filter(seen=False).order_by("-created_at")
+    return render(request, "security/audit_log.html", {"logs": logs, "alerts": alerts})
+
+@login_required
+@role_required(allowed_roles=["admin"])
+@require_POST
+def mark_alerts_read_view(request):
+    SecurityAlert.objects.filter(seen=False).update(seen=True)
+    messages.success(request, "All security alerts marked as read.")
+    return redirect("audit-log")
 
 
 @login_required
@@ -163,3 +174,4 @@ def backup_download_view(request):
         f"Downloaded a backup containing {len(objects)} billing records.",
     )
     return response
+
