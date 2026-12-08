@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log - Electricity Billing System{% endblock %}
+
+{% block content %}
+<h1>Audit Log</h1>
+<p>Showing the most recent 500 recorded events.</p>
+
+<!-- SECURITY ALERTS BANNER --> 
+{% if alerts %}
+<div class="security-alerts-banner" style="background-color: #ffe6e6; border: 1px solid #ff4d4d; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+    <h3 style="color: #cc0000; margin-top: 0;"> Security Alerts & Threats</h3>
+    <ul>
+        {% for alert in alerts %}
+        <li>
+            <strong>{{ alert.get_alert_type_display }}:</strong> 
+            {{ alert.message }} 
+            {% if alert.ip_address %}(IP: {{ alert.ip_address }}){% endif %}
+            <small style="color: #666;">— {{ alert.created_at }}</small>
+        </li>
+        {% endfor %}
+    </ul>
+    
+    <form action="{% url 'clear-security-alerts' %}" method="POST" style="margin-top: 10px;">
+        {% csrf_token %}
+        <button type="submit" style="background: #cc0000; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">Mark as Read</button>
+    </form>
+</div>
+{% endif %}
+
+<!-- AUDIT LOG TABLE -->
+<table>
+    <thead>
+        <tr>
+            <th>Date and Time</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Record Type</th>
+            <th>Record ID</th>
+            <th>Details</th>
+            <th>IP Address</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.created_at }}</td>
+            <td>{{ log.user|default:"(not logged in)" }}</td>
+            <td>{{ log.get_action_display }}</td>
+            <td>{{ log.model_name }}</td>
+            <td>{{ log.object_id }}</td>
+            <td>{{ log.description }}</td>
+            <td>{{ log.ip_address|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">No audit log records are available.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

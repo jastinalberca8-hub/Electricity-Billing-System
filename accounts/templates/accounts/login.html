@@ -1,15 +1,25 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>Login</title>
-    </head>
-    <body>
-        <h1>Electricity Billing System</h1>
-        <h2>Login</h2>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Login</button>
-        </form>
-    </body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Login - Electricity Billing System{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <h1>Electricity Billing System</h1>
+    <h2>Login</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            {{ form.username.errors }}
+        </p>
+        <p>
+            {{ form.password.label_tag }}
+            {{ form.password }}
+            {{ form.password.errors }}
+        </p>
+        <button type="submit">Login</button>
+    </form>
+</div>
+{% endblock %}

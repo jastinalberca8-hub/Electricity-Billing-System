@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Customer - Electricity Billing System{% endblock %}
+
+{% block content %}
+<h1>Edit Customer: {{ customer.account_number }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Update Customer</button>
+    <a href="{% url 'customers' %}">Cancel</a>
+</form>
+{% endblock %}

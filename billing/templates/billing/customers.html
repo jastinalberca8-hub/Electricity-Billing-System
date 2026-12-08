@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Customers - Electricity Billing System{% endblock %}
+
+{% block content %}
+<h1>Customers</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Customer</button>
+</form>
+
+<hr>
+
+<form method="get" action="{% url 'search-customers' %}">
+    {{ search_form.q }}
+    {{ search_form.q.errors }}
+    <button type="submit">Search</button>
+</form>
+
+{% if search_query %}
+    <p>Search query: <strong>{{ search_query }}</strong></p>
+{% endif %}
+
+<table>
+    <thead>
+        <tr>
+            <th>Account</th>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Contact</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for customer in customers %}
+        <tr>
+            <td>{{ customer.account_number }}</td>
+            <td>{{ customer.full_name }}</td>
+            <td>{{ customer.address }}</td>
+            <td>{{ customer.contact_number }}</td>
+            <td>
+                <a class="action-button" href="{% url 'customer-edit' customer.pk %}">Edit</a>
+                <form
+                    method="post"
+                    action="{% url 'customer-delete' customer.pk %}"
+                    style="display:inline"
+                    onsubmit="return confirm('Delete this customer?');"
+                >
+                    {% csrf_token %}
+                    <button class="action-button" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No customers available.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

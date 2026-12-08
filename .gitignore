@@ -2,3 +2,9 @@ db.sqlite3
 .env
 __pycache__/
 *.pyc
+.venv/
+*.log
+staticfiles/
+media/
+.vscode/
+venv/

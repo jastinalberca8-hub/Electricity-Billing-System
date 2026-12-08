@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Electricity Billing System{% endblock %}
+
+{% block content %}
+<h1>User Management</h1>
+<p>
+    Administrators can create staff accounts, assign roles, reset passwords,
+    review account lockouts, and unlock users through Django Admin.
+</p>
+<p><a href="{% url 'admin:index' %}">Open Django Admin</a></p>
+{% endblock %}
