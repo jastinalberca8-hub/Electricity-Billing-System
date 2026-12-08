@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SECRET_KEY: ci-only-secret-key-not-for-deployment
+      AES_ENCRYPTION_KEY: Up9ZsQz-9JC8PxrGOZaH96VjspUq_Ftv9fk65t4iUM4=
       DEBUG: "True"
       ALLOWED_HOSTS: localhost,127.0.0.1,::1,testserver
     steps:
