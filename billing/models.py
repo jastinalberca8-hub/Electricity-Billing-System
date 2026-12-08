@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.utils import timezone
-
+from security.aes_crypto import AESEncryptionError, decrypt_aes, encrypt_aes
 
 period_validator = RegexValidator(
     regex=r"^\d{4}-(0[1-9]|1[0-2])$",
@@ -13,14 +13,47 @@ period_validator = RegexValidator(
 )
 
 
+def _encrypt_if_needed(value: str) -> str:
+    if not value:
+        return value
+    try:
+        decrypt_aes(value)
+        return value
+    except AESEncryptionError:
+        return encrypt_aes(value)
+
+
 class Customer(models.Model):
     account_number = models.CharField(max_length=30, unique=True)
     full_name = models.CharField(max_length=150)
     address = models.TextField()
-    contact_number = models.CharField(max_length=30, blank=True)
+    contact_number = models.CharField(max_length=255, blank=True)
     email = models.EmailField(blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def decrypted_address(self) -> str:
+        if not self.address:
+            return ""
+        try:
+            return decrypt_aes(self.address)
+        except AESEncryptionError:
+            return self.address
+
+    @property
+    def decrypted_contact_number(self) -> str:
+        if not self.contact_number:
+            return ""
+        try:
+            return decrypt_aes(self.contact_number)
+        except AESEncryptionError:
+            return self.contact_number
+
+    def save(self, *args, **kwargs):
+        self.address = _encrypt_if_needed(self.address)
+        self.contact_number = _encrypt_if_needed(self.contact_number)
+        super().save(*args, **kwargs)
 
     class Meta:
         ordering = ["full_name"]
@@ -29,7 +62,7 @@ class Customer(models.Model):
         return f"{self.account_number} - {self.full_name}"
 
 
-class MeterReading(models.Model):
+class MeterReading(models.Model):   
     customer = models.ForeignKey(
         Customer, on_delete=models.PROTECT, related_name="readings"
     )
