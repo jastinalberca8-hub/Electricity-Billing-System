@@ -38,8 +38,8 @@
         <tr>
             <td>{{ customer.account_number }}</td>
             <td>{{ customer.full_name }}</td>
-            <td>{{ customer.address }}</td>
-            <td>{{ customer.contact_number }}</td>
+            <td>{{ customer.decrypted_address }}</td>
+            <td>{{ customer.decrypted_contact_number }}</td>
             <td>
                 <a class="action-button" href="{% url 'customer-edit' customer.pk %}">Edit</a>
                 <form

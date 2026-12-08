@@ -22,6 +22,12 @@ class CustomerForm(forms.ModelForm):
         model = Customer
         fields = ["account_number", "full_name", "address", "contact_number", "email", "is_active"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.initial["address"] = self.instance.decrypted_address
+            self.initial["contact_number"] = self.instance.decrypted_contact_number
+
     def clean_account_number(self):
         value = self.cleaned_data["account_number"].strip()
         if not value:
