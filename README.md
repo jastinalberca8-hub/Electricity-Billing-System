@@ -71,62 +71,62 @@ python manage.py migrate
 
 ### 6. Create demo accounts
 
-For a fresh local database, create one Admin and one Staff account with the following Django shell commands:
+For a fresh local database, create one Admin account and one Staff account. These commands also update the credentials and role if the usernames already exist.
 
 ```powershell
 python manage.py shell
 ```
 
-Then paste:
+Paste the following into the Django shell:
 
 ```python
 from accounts.models import User
 
+# ADMIN ACCOUNT
 admin, created = User.objects.get_or_create(
-    username="demo_admin",
+    username="admin",
     defaults={
-        "email": "demo_admin@example.com",
+        "email": "admin@example.com",
         "role": "admin",
-        "is_staff": True,
-        "is_superuser": True,
     },
 )
-admin.email = "demo_admin@example.com"
+admin.email = "admin@example.com"
 admin.role = "admin"
 admin.is_staff = True
 admin.is_superuser = True
 admin.is_active = True
-admin.set_password("DemoAdmin!2026")
+admin.set_password("Admin12345!")
 admin.save()
 
+# STAFF ACCOUNT
 staff, created = User.objects.get_or_create(
-    username="demo_staff",
+    username="staff",
     defaults={
-        "email": "demo_staff@example.com",
+        "email": "staff@example.com",
         "role": "staff",
     },
 )
-staff.email = "demo_staff@example.com"
+staff.email = "staff@example.com"
 staff.role = "staff"
 staff.is_staff = False
 staff.is_superuser = False
 staff.is_active = True
-staff.set_password("DemoStaff!2026")
+staff.set_password("Staff12345!")
 staff.save()
 
-print("Demo Admin and Staff accounts are ready.")
+print("Admin and Staff accounts successfully created or updated.")
 ```
 
 Type `exit()` to leave the Django shell.
 
-<blockquote>
-**Demo credentials — local testing only**
+**Local demo login credentials**
 
-- Admin: `demo_admin` / `DemoAdmin!2026`
-- Staff: `demo_staff` / `DemoStaff!2026`
+| Account | Username | Password |
+|---|---|---|
+| Admin | `admin` | `Admin12345!` |
+| Staff | `staff` | `Staff12345!` |
 
-These are public demo credentials. Use them only in a disposable local demo database. Never use them on a public or production deployment. Change or delete these accounts after the demonstration.
-</blockquote>
+The Admin account has Django staff and superuser privileges. The Staff account has the application Staff role but does not have Django admin/superuser privileges. These are public demonstration credentials: use them only in a disposable local demo database, never in production. Change the passwords or remove the accounts after the demonstration.
 
 ### 7. Start the server
 
@@ -155,7 +155,7 @@ The following list describes the protections currently present in the RETON sour
 
 ## Suggested 10-minute group demo
 
-Prepare the demo database and browser before starting the timer. Use the local demo accounts above. The times below total 10 minutes.
+Prepare the demo database and browser before starting the timer. Use the local Admin and Staff demo accounts above. The times below total 10 minutes.
 
 | Time | Demo step | What to show |
 |---|---|---|
@@ -173,7 +173,7 @@ Prepare the demo database and browser before starting the timer. Use the local d
 
 - [ ] Every member can clone the RETON branch and follow the setup instructions on a clean laptop.
 - [ ] Confirm dependencies install and `python manage.py migrate` completes.
-- [ ] Confirm both demo accounts can log in.
+- [ ] Confirm the `admin` and `staff` accounts can log in with their documented credentials.
 - [ ] Prepare a disposable account for lockout testing; keep the Admin account available.
 - [ ] Prepare sample customers, readings, bills, payments, and a known-good backup file.
 - [ ] Rehearse role restrictions, audit logging, login-attempt monitoring, and validation.
