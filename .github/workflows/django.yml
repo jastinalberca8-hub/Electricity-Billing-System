@@ -3,10 +3,10 @@ name: Django CI
 on:
   push:
     branches:
-      - RETON
+      - main
   pull_request:
-    branches:
-      - RETON
+    branches: 
+      - main
   workflow_dispatch:
 
 permissions:
