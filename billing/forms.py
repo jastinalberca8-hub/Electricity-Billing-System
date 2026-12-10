@@ -18,6 +18,8 @@ class CustomerSearchForm(forms.Form):
 
 
 class CustomerForm(forms.ModelForm):
+    full_name = forms.CharField(max_length=100)
+
     class Meta:
         model = Customer
         fields = ["account_number", "full_name", "address", "contact_number", "email", "is_active"]
@@ -38,6 +40,10 @@ class CustomerForm(forms.ModelForm):
         value = self.cleaned_data["full_name"].strip()
         if not value:
             raise forms.ValidationError("Full name is required.")
+        if not all(character.isalpha() or character in " .-'" for character in value):
+            raise forms.ValidationError(
+                "Full name may contain only letters, spaces, periods, hyphens, and apostrophes."
+            )
         return value
 
     def clean_contact_number(self):

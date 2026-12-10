@@ -64,6 +64,11 @@
             border-radius: 5px;
             background: #f8fafc;
         }
+        .message.error {
+            border-color: #f1aeb5;
+            background: #f8d7da;
+            color: #842029;
+        }
         .warning-box {
             margin: 0 0 18px;
             padding: 14px 16px;
@@ -153,7 +158,7 @@
 
     <main class="content">
         {% for message in messages %}
-            <p class="message">{{ message }}</p>
+            <p class="message {{ message.tags }}">{{ message }}</p>
         {% endfor %}
         {% block content %}{% endblock %}
     </main>

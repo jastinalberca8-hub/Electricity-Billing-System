@@ -8,7 +8,38 @@ from django.utils import timezone
 
 from security.models import AuditLog
 
+from .forms import CustomerForm
 from .models import Bill, Customer, MeterReading, Payment
+
+
+class CustomerFormValidationTests(TestCase):
+    def customer_form(self, full_name):
+        return CustomerForm(
+            data={
+                "account_number": "A-200",
+                "full_name": full_name,
+                "address": "Cagayan de Oro",
+                "contact_number": "",
+                "email": "",
+                "is_active": "on",
+            }
+        )
+
+    def test_full_name_is_limited_to_100_characters(self):
+        valid_form = self.customer_form("A" * 100)
+        invalid_form = self.customer_form("A" * 101)
+
+        self.assertTrue(valid_form.is_valid(), valid_form.errors)
+        self.assertFalse(invalid_form.is_valid())
+        self.assertIn("full_name", invalid_form.errors)
+
+    def test_full_name_allows_punctuation_but_rejects_symbols(self):
+        valid_form = self.customer_form("O'Neil-Smith Jr.")
+        invalid_form = self.customer_form("Jane @#$% Doe")
+
+        self.assertTrue(valid_form.is_valid(), valid_form.errors)
+        self.assertFalse(invalid_form.is_valid())
+        self.assertIn("full_name", invalid_form.errors)
 
 
 class BillingWorkflowTests(TestCase):
