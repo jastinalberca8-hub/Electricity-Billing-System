@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.contrib.sessions.models import Session
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -66,6 +67,20 @@ class AuthenticationFlowTests(TestCase):
         self.assertEqual(self.user.failed_login_attempts, 5)
         self.assertIsNotNone(self.user.locked_until)
         self.assertContains(response, "Account locked")
+        self.assertContains(response, 'class="message error"')
+
+    def test_expired_session_shows_red_session_expired_message(self):
+        self.client.force_login(self.user)
+        session_key = self.client.session.session_key
+        Session.objects.filter(session_key=session_key).update(
+            expire_date=timezone.now() - timedelta(seconds=1)
+        )
+
+        response = self.client.get("/customers/", follow=True)
+
+        self.assertContains(response, "Session Expired")
+        self.assertContains(response, 'class="message error"')
+        self.assertContains(response, ".message.error")
 
     def test_expired_lockout_is_cleared(self):
         self.user.failed_login_attempts = 5
