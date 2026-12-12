@@ -1,4 +1,6 @@
 import re
+from decimal import Decimal
+
 from django import forms
 from django.core.validators import MinValueValidator
 from .models import Customer, MeterReading, Bill, Payment
@@ -29,6 +31,10 @@ class CustomerForm(forms.ModelForm):
         if self.instance and self.instance.pk:
             self.initial["address"] = self.instance.decrypted_address
             self.initial["contact_number"] = self.instance.decrypted_contact_number
+        else:
+            # New customers are always active (model default), so hide the checkbox.
+            # It is still shown on the edit page so an account can be deactivated later.
+            del self.fields["is_active"]
 
     def clean_account_number(self):
         value = self.cleaned_data["account_number"].strip()
@@ -54,11 +60,6 @@ class CustomerForm(forms.ModelForm):
 
 
 class MeterReadingForm(forms.ModelForm):
-    previous_reading = forms.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        validators=[MinValueValidator(0, message="Previous reading must be 0 or greater.")],
-    )
     present_reading = forms.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -67,14 +68,38 @@ class MeterReadingForm(forms.ModelForm):
 
     class Meta:
         model = MeterReading
-        fields = ["customer", "previous_reading", "present_reading", "reading_date", "period"]
+        fields = ["customer", "present_reading", "reading_date", "period"]
 
     def clean(self):
         cleaned = super().clean()
-        prev = cleaned.get("previous_reading")
+        customer = cleaned.get("customer")
+        period = cleaned.get("period")
         curr = cleaned.get("present_reading")
-        if prev is not None and curr is not None and curr < prev:
-            self.add_error("present_reading", "Present reading cannot be less than previous reading.")
+
+        if customer is None:
+            return cleaned
+
+        last = (
+            MeterReading.objects.filter(customer=customer)
+            .order_by("-period", "-reading_date", "-id")
+            .first()
+        )
+
+        # Previous reading is automatic: the customer's last present reading,
+        # or 0 if this is their first reading.
+        prev = last.present_reading if last else Decimal("0.00")
+        self.instance.previous_reading = prev
+
+        if last is not None and period and period <= last.period:
+            self.add_error(
+                "period",
+                f"Period must be after the last recorded period ({last.period}).",
+            )
+        if curr is not None and curr < prev:
+            self.add_error(
+                "present_reading",
+                f"Present reading cannot be less than the previous reading ({prev}).",
+            )
         return cleaned
 
 
