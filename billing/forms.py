@@ -8,6 +8,14 @@ from .models import Customer, MeterReading, Bill, Payment
 PHONE_REGEX = re.compile(r"^(?:\+63|0)9[0-9]{9}$")
 
 
+def add_placeholders(form, placeholders):
+    """Show a grey example inside each input box so users know what to type."""
+    for name, text in placeholders.items():
+        field = form.fields.get(name)
+        if field is not None:
+            field.widget.attrs["placeholder"] = text
+
+
 class CustomerSearchForm(forms.Form):
     q = forms.CharField(
         required=False,
@@ -28,6 +36,13 @@ class CustomerForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        add_placeholders(self, {
+            "account_number": "e.g. ACC-001",
+            "full_name": "e.g. Juan D. Cruz",
+            "address": "House no., street, barangay, city",
+            "contact_number": "e.g. 09171234567",
+            "email": "Optional",
+        })
         if self.instance and self.instance.pk:
             self.initial["address"] = self.instance.decrypted_address
             self.initial["contact_number"] = self.instance.decrypted_contact_number
@@ -70,6 +85,14 @@ class MeterReadingForm(forms.ModelForm):
         model = MeterReading
         fields = ["customer", "present_reading", "reading_date", "period"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        add_placeholders(self, {
+            "present_reading": "e.g. 250.00",
+            "reading_date": "YYYY-MM-DD",
+            "period": "YYYY-MM, e.g. 2026-12",
+        })
+
     def clean(self):
         cleaned = super().clean()
         customer = cleaned.get("customer")
@@ -108,6 +131,13 @@ class BillForm(forms.ModelForm):
         model = Bill
         fields = ["reading", "rate_per_kwh", "due_date"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        add_placeholders(self, {
+            "rate_per_kwh": "e.g. 11.5000",
+            "due_date": "YYYY-MM-DD",
+        })
+
     def clean_rate_per_kwh(self):
         rate = self.cleaned_data.get("rate_per_kwh")
         if rate is not None and rate <= 0:
@@ -119,6 +149,15 @@ class PaymentForm(forms.ModelForm):
     class Meta:
         model = Payment
         fields = ["bill", "amount", "reference_number", "payment_date", "notes"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        add_placeholders(self, {
+            "amount": "e.g. 500.00",
+            "reference_number": "e.g. GCASH-123456",
+            "payment_date": "YYYY-MM-DD",
+            "notes": "Optional note",
+        })
 
     def clean_amount(self):
         amount = self.cleaned_data.get("amount")

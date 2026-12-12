@@ -244,3 +244,15 @@ class AuditEventIntegrationTests(TestCase):
         self.assertEqual(audit_page.status_code, 200)
         visible_log_ids = {entry.pk for entry in audit_page.context["logs"]}
         self.assertTrue(all(entry.pk in visible_log_ids for entry in logs))
+
+
+class FormPlaceholderTests(TestCase):
+    def test_forms_show_placeholders_for_date_and_period_boxes(self):
+        from .forms import BillForm, MeterReadingForm, PaymentForm
+
+        reading = MeterReadingForm()
+        self.assertIn("YYYY-MM", reading.fields["period"].widget.attrs["placeholder"])
+        self.assertIn("YYYY-MM-DD", reading.fields["reading_date"].widget.attrs["placeholder"])
+        self.assertIn("YYYY-MM-DD", BillForm().fields["due_date"].widget.attrs["placeholder"])
+        self.assertIn("YYYY-MM-DD", PaymentForm().fields["payment_date"].widget.attrs["placeholder"])
+        self.assertIn("09", CustomerForm().fields["contact_number"].widget.attrs["placeholder"])
