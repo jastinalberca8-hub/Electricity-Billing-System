@@ -16,8 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
 
 urlpatterns = [
+    # Django Admin has its own login form with no lockout, audit log or alerts.
+    # Send it to the app's login page so every login goes through the same protections.
+    path('admin/login/', RedirectView.as_view(url='/login/', query_string=False)),
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
 ]

@@ -4,6 +4,7 @@ import logging
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import serializers
+from django.core.exceptions import ValidationError
 from django.core.serializers.base import DeserializationError
 from django.db import transaction
 from django.http import HttpResponse
@@ -11,7 +12,8 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from accounts.decorators import role_required
-from billing.models import Bill, Customer, MeterReading, Payment
+from billing.forms import PHONE_REGEX
+from billing.models import Bill, Customer, MeterReading, Payment, _encrypt_if_needed
 
 from .models import AuditLog, SecurityAlert
 from .services import record_audit
@@ -34,6 +36,35 @@ RESTORE_ORDER = {
     "billing.bill": 2,
     "billing.payment": 3,
 }
+
+
+MAX_NAME_LENGTH = 100
+NAME_ALLOWED_PUNCTUATION = " .-'"
+
+
+def _check_restored_customer(customer):
+    """Apply the same name and phone rules as the Customer form, then encrypt."""
+    name = (customer.full_name or "").strip()
+    if not name or len(name) > MAX_NAME_LENGTH or not all(
+        character.isalpha() or character in NAME_ALLOWED_PUNCTUATION
+        for character in name
+    ):
+        raise ValidationError({"full_name": "Invalid customer name."})
+
+    phone = customer.decrypted_contact_number.strip()
+    if phone and not PHONE_REGEX.match(phone):
+        raise ValidationError({"contact_number": "Invalid mobile number."})
+
+    # Restored rows skip Customer.save(), so encrypt here to keep the data protected.
+    customer.address = _encrypt_if_needed(customer.address)
+    customer.contact_number = _encrypt_if_needed(customer.contact_number)
+
+
+def _validate_restored_object(obj):
+    """Run the same model checks the app uses before a restored record is saved."""
+    if isinstance(obj, Customer):
+        _check_restored_customer(obj)
+    obj.full_clean()
 
 
 #BY AJ
@@ -122,7 +153,20 @@ def backup_restore_view(request):
             Customer.objects.all().delete()
 
             for restored_object in restored_objects:
+                record = restored_object.object
+                try:
+                    _validate_restored_object(record)
+                except ValidationError as exc:
+                    raise ValidationError(
+                        f"{record._meta.verbose_name.title()} #{record.pk}: "
+                        f"{'; '.join(exc.messages)}"
+                    ) from None
                 restored_object.save()
+
+            # Recompute bill amounts and statuses from the restored readings
+            # and payments instead of trusting the numbers in the file.
+            for bill in Bill.objects.all():
+                bill.refresh_status()
 
             record_audit(
                 request,
@@ -134,6 +178,12 @@ def backup_restore_view(request):
 
     except ValueError as exc:
         messages.error(request, str(exc))
+    except ValidationError as exc:
+        messages.error(
+            request,
+            "Restore failed. The backup has an invalid record "
+            f"({'; '.join(exc.messages)}). The existing billing records were not changed.",
+        )
     except DeserializationError:
         messages.error(
             request,
